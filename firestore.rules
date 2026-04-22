@@ -1,0 +1,31 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return request.auth != null &&
+             request.auth.token.email == "kazilinkpromtaani@gmail.com";
+    }
+
+    match /users/{userId} {
+      allow read, write: if isSignedIn() && request.auth.uid == userId;
+    }
+
+    match /jobs/{jobId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    match /transactions/{id} {
+      allow read, write: if isSignedIn();
+    }
+
+    match /admin/{doc} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
